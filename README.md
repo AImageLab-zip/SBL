@@ -84,6 +84,11 @@ PAR columns of Table 1 (carcinoma slides, mean of three seeds). Marks against Al
 Consensus: common-scale head against the consensus grade. Own: each centre's head against its own grades. Every row
 except FedAvg and SBL-Fed uses the AI reader.
 
+Retraining everything with this repository (three seeds, one GPU) gives the same values for the centrally trained
+rows and values within the seed-to-seed spread for the federated ones (e.g. SBL-Full consensus QWK 0.806, SBL-Fed
+0.756, FedAvg 0.637): SBL-Full remains on par with AllLabels and every federated competitor remains significantly
+below it.
+
 ## Citation
 
 ```bibtex

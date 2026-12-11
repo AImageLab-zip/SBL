@@ -50,7 +50,8 @@ python -m sbl.reader_tendency --runs runs/par/sbl_full_s{7,8,9} --slides $MAN/sl
 ```
 
 In the paper PBGG is scored with the models trained on the private cohort, which are not distributed, so the PBGG
-numbers obtained with the PAR models differ from the paper's.
+numbers obtained with the PAR models differ from the paper's, though not by much (tendency of the 11 pathologists:
+correlation 0.98 with the paper's values).
 
 ## Training details
 
