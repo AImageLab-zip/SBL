@@ -1,22 +1,22 @@
 #!/bin/bash
-# Every PAR row of Table 1 and Table A1 for one seed (paper: seeds 7, 8, 9; anchor panel d = seed - 7). One GPU is enough.
-#   FEATURES=<features>/par3c MANIFESTS=<manifests> RUNS=runs/par bash scripts/run_par.sh 7
-# Then, once the three seeds are done:
-#   python -m sbl.evaluate --table configs/par/table1.yaml --slides $MANIFESTS/slides.csv --runs $RUNS --out results/par_table1
-#   python -m sbl.evaluate --table configs/par/table_a1.yaml --slides $MANIFESTS/slides.csv --runs $RUNS --out results/par_table_a1
-# SMOKE=1: fold 1 only, 1 epoch, 2 FedAvg rounds (checks the whole flow; evaluate with --seeds 7 --allow-partial).
-# CROWDLAB needs `pip install cleanlab==2.7.1` (set NO_CROWDLAB=1 to skip it).
+# Trains every PAR model of the paper (Table 1 and Table A1) for seeds 7, 8 and 9; one GPU is enough.
+#   bash scripts/run_par.sh <features dir> <manifests dir>
+# Options (environment): RUNS (default runs/par), SEEDS (default "7 8 9"), SMOKE=1 (fold 1, one epoch, two FedAvg
+# rounds: a quick check of the whole pipeline), NO_CROWDLAB=1 (skip CROWDLAB, which needs cleanlab).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export PYTHONPATH=$PWD${PYTHONPATH:+:$PYTHONPATH}   # the NVFlare client processes import the sbl package
-SEED=${1:?seed}
-D=$((SEED - 7)); N=${N:-34}; A=anchors${N}_d$D
-: "${FEATURES:?}" "${MANIFESTS:?}" "${RUNS:=runs/par}"
+FEATURES=${1:?features dir}/par3c; MANIFESTS=${2:?manifests dir}
+RUNS=${RUNS:-runs/par}; N=34
 export MANIFEST_ROOT=$MANIFESTS
 M=$MANIFESTS/merged
 C3="r1 r2 vir"
 SC=""; SF=""; ST=""
 if [ "${SMOKE:-0}" = 1 ]; then SC="--folds fold_01 --epochs 1"; SF="--folds fold_01 --set num_rounds=2"; ST="--folds fold_01 --epochs 1"; fi
+
+run_seed() {
+SEED=$1
+A=anchors${N}_d$((SEED - 7))   # anchor panel: draw = seed - 7
 CENTRAL="python -m sbl.train_central --config configs/par/central.yaml --features-root $FEATURES --seed $SEED"
 FL="python -m sbl.fl.job --config configs/par/fl_base.yaml --features-root $FEATURES --seed $SEED --skip-existing $SF"
 EXPORT="python -m sbl.fl.export --centres $C3 --features-root $FEATURES --test-set $M/crossed"
@@ -84,3 +84,6 @@ if [ "${NO_CROWDLAB:-0}" != 1 ]; then
 fi
 python -m sbl.train_hierem --config configs/par/central.yaml --folds-dir $M/nested --features-root $FEATURES \
   --centres $C3 --seed $SEED --output-dir $RUNS/hierem_s$SEED $ST
+}
+
+for SEED in ${SEEDS:-7 8 9}; do run_seed $SEED; done

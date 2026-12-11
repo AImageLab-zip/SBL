@@ -28,66 +28,36 @@ pip install -e ".[features,crowdlab]"
 
 Python 3.12, PyTorch, NVFlare 2.7.2. One GPU is enough.
 
-## Reproducing the main results (PAR)
+## Running the PAR experiments
 
 The public [PAR dataset](https://www.ebi.ac.uk/biostudies/bioimages/studies/S-BIAD2323) is split into three
 pseudo-centres, each with its own reader and scanner: `r1` (pathologist 1, Leica), `r2` (pathologist 2, Hamamatsu),
 `vir` (Virchow2-based AI model, Grundium). A second AI model is the external AI reader; the consensus (median of the
 three readers) is used only for evaluation.
 
+**1. Data and features** (about 1 TB of slides; UNI2-h weights from Hugging Face, gated)
+
 ```bash
-# 1. slides (~1 TB) and UNI2-h features; patch sizes give the same tissue area on every scanner
-bash datasets/par/download.sh $PAR
-python datasets/par/extract_features.py --slides-dir $PAR/component_C_leica_svs --pattern '*.svs' \
-    --patch-size 512 --white-threshold 220 --weights $UNI/pytorch_model.bin --output-dir $FEAT/leica
-python datasets/par/extract_features.py --slides-dir $PAR/component_B_hamamatsu_ndpi --pattern '*.ndpi' \
-    --patch-size 593 --white-threshold 200 --weights $UNI/pytorch_model.bin --output-dir $FEAT/hamamatsu
-python datasets/par/extract_features.py --slides-dir $PAR/component_A_grundium_svs --pattern '*.svs' \
-    --patch-size 537 --white-threshold 220 --weights $UNI/pytorch_model.bin --output-dir $FEAT/grundium
-python datasets/par/tissue_filter.py --slides-dir $PAR/component_B_hamamatsu_ndpi --ext ndpi --patch-size 593 \
-    --src $FEAT/hamamatsu --dst $FEAT/hamamatsu_tf
-python datasets/par/tissue_filter.py --slides-dir $PAR/component_A_grundium_svs --ext svs --patch-size 537 \
-    --src $FEAT/grundium --dst $FEAT/grundium_tf
-
-# 2. pseudo-centres, folds, anchors and manifests
-python datasets/par/build_study.py --labels $PAR/annotations/slide_labels.tsv --ai-grades $PAR/ai_grades.csv \
-    --features $FEAT --out $MAN --anchors 3 9 17 34 68
-
-# 3. train every method (seeds 7, 8, 9) and build Table 1
-for s in 7 8 9; do FEATURES=$FEAT/par3c MANIFESTS=$MAN RUNS=runs/par bash scripts/run_par.sh $s; done
-python -m sbl.evaluate --table configs/par/table1.yaml --slides $MAN/slides.csv --runs runs/par --out results/table1
+bash datasets/par/download.sh data/par
+bash datasets/par/features.sh data/par uni2-h/pytorch_model.bin data/features
 ```
 
-`SMOKE=1 bash scripts/run_par.sh 7` checks the whole pipeline in about 20 minutes. Further experiments of the paper
-(Table A1, number of anchors, semi-synthetic benchmark, new reader, reader tendency on PBGG) are in
-[docs/experiments.md](docs/experiments.md).
+**2. Pseudo-centres, folds and anchors**
 
-## Expected results
+```bash
+python datasets/par/build_study.py --labels data/par/annotations/slide_labels.tsv --ai-grades data/par/ai_grades.csv \
+    --features data/features --out data/manifests --anchors 3 9 17 34 68
+```
 
-PAR columns of Table 1 (carcinoma slides, mean of three seeds). Marks against AllLabels: `=` equivalent
-(difference within ±0.05 QWK / ±0.10 MAE), `-` significantly worse, `~` neither.
+**3. Training and evaluation** (every method, three seeds)
 
-| Method | Consensus QWK | Consensus MAE | Own QWK | Own MAE |
-|---|---|---|---|---|
-| AllLabels (central, every grade; reference) | 0.794 | 0.602 | 0.625 | 0.656 |
-| FedAvg | 0.650 - | 0.906 - | 0.453 - | 1.065 - |
-| FedAvg + AI reader | 0.711 - | 0.759 - | 0.508 - | 0.915 - |
-| FedRep-type private heads | 0.724 - | 0.713 - | 0.488 - | 0.838 - |
-| TraceReg (central) | 0.780 ~ | 0.600 ~ | 0.576 ~ | 0.717 ~ |
-| TraceReg + anchors (central) | 0.777 ~ | 0.611 ~ | 0.595 ~ | 0.708 ~ |
-| GLC on anchors | 0.732 - | 0.732 - | 0.564 - | 0.816 - |
-| Anchors as extra data | 0.742 - | 0.715 - | 0.549 - | 0.884 - |
-| SBL-Loc (ensemble) | 0.732 - | 0.745 - | 0.556 - | 0.862 - |
-| SBL-Fed | 0.772 ~ | 0.670 ~ | 0.556 ~ | 0.811 - |
-| **SBL-Full** | **0.798 =** | **0.613 =** | **0.601 ~** | **0.718 ~** |
+```bash
+bash scripts/run_par.sh data/features data/manifests
+python -m sbl.evaluate configs/par/table1.yaml --slides data/manifests/slides.csv
+```
 
-Consensus: common-scale head against the consensus grade. Own: each centre's head against its own grades. Every row
-except FedAvg and SBL-Fed uses the AI reader.
-
-Retraining everything with this repository (three seeds, one GPU) gives the same values for the centrally trained
-rows and values within the seed-to-seed spread for the federated ones (e.g. SBL-Full consensus QWK 0.806, SBL-Fed
-0.756, FedAvg 0.637): SBL-Full remains on par with AllLabels and every federated competitor remains significantly
-below it.
+The table is written to `results/table1.csv`. Further experiments (Table A1, number of anchors, semi-synthetic
+benchmark, new reader, reader tendency on PBGG) are described in [docs/experiments.md](docs/experiments.md).
 
 ## Citation
 

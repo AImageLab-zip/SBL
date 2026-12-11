@@ -1,7 +1,7 @@
 """Run one federated experiment (FedAvg, NVIDIA FLARE simulator) on every cross-validation fold.
 
     MANIFEST_ROOT=<manifests> python -m sbl.fl.job --config configs/par/fl_base.yaml \\
-        --features-root <features>/par3c --output-dir runs/par/anchor_full_s7 --seed 7 \\
+        --features-root <features>/par3c --output-dir runs/par/sbl_full_s7 --seed 7 \\
         --set manifest_set=own_anchors34_d0 --set offsets=fixed --set phase1_dir=runs/par/phase1_N34_s7 \\
         --set second_column=label_ai --set ai_offsets_dir=runs/par/ai_offsets_N34_s7
 

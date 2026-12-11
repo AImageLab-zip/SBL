@@ -10,7 +10,7 @@ of the cumulative-link NLL of the grades it has (-1 = missing). Used for
                        centring (`--free-sources ai`), started at its marginal shift;
   * Consensus-trained       one source, the median of the centres' grades, scored by theta (`--consensus-sources`).
 
-    python -m sbl.train_central --config configs/par/central.yaml --folds-dir <manifests>/merged/anchor34_u6 \\
+    python -m sbl.train_central --config configs/par/central.yaml --folds-dir <manifests>/merged/anchors34_d0 \\
         --sources r1 r2 vir --epochs 105 --patience 35 --select-epoch --seed 7 --output-dir runs/par/phase1_N34_s7
 
 Outputs per fold (`<output-dir>/fold_XX/`): model.pt, config.yaml, metrics.json, {val,test}_predictions.csv with

@@ -1,10 +1,9 @@
 """Grading tables (paper Table 1, Table A1, anchors sweep): consensus and own-head QWK / MAE on carcinoma biopsies, mean
 over seeds, paired patient bootstrap and equivalence marks.
 
-    python -m sbl.evaluate --table configs/par/table1.yaml --slides <manifests>/slides.csv --runs runs/par \\
-        --out results/par_table1
+    python -m sbl.evaluate configs/par/table1.yaml --slides <manifests>/slides.csv      # -> results/table1*
 
-`--table` lists the rows; each row has `runs`, run directories relative to `--runs` with `{seed}` (and `{centre}`)
+The table file lists the rows; each row has `runs`, run directories relative to `--runs` with `{seed}` (and `{centre}`)
 placeholders, and optionally
   file:     prediction file in each fold directory (default test_predictions.csv; test_predictions_refit.csv for the
             rows with the final estimation);
@@ -104,16 +103,17 @@ def mark(d0: float, lo: float, hi: float, metric: str) -> str:
 def main() -> None:
     global REFS, PARTIAL
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("--table", type=Path, required=True)
+    p.add_argument("table", type=Path)
     p.add_argument("--slides", type=Path, required=True, help="slides.csv of datasets/par/build_study.py")
-    p.add_argument("--runs", type=Path, required=True)
-    p.add_argument("--out", type=Path, required=True, help="Output prefix (.csv tables).")
+    p.add_argument("--runs", type=Path, default=Path("runs/par"))
+    p.add_argument("--out", type=Path, help="Output prefix (default results/<table name>).")
     p.add_argument("--n-boot", type=int, default=1000)
     p.add_argument("--workers", type=int, default=8)
     p.add_argument("--seeds", type=int, nargs="+", help="Override the seeds of the table spec.")
     p.add_argument("--allow-partial", action="store_true", help="Evaluate on the biopsies the runs cover (smoke tests).")
     args = p.parse_args()
     spec = yaml.safe_load(args.table.read_text())
+    args.out = args.out or Path("results") / args.table.stem
     CENTRES[:] = spec["centres"]
     REFS = pd.read_csv(args.slides).set_index("bag_id").astype({c: float for c in [*spec["centres"], "consensus"]})
     PARTIAL = args.allow_partial

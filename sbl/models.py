@@ -7,9 +7,6 @@ ordered cut-points theta and models, for a head with offset vector d,
 
 d = 0 is the consensus head; d = delta_c is the head of reader (centre) c. Equivalently, as implemented below,
 P(y <= k - 1 | x) = sigmoid(theta_k + d_k - s(x)).
-
-State-dict keys (`mil.*`, `cutpoints.*`, `delta`, `fixed_delta`, `delta_raw`) are those of the original experiment
-code, so its checkpoints load unchanged.
 """
 from __future__ import annotations
 

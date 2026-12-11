@@ -9,7 +9,7 @@ and the consensus head uses theta + mean_c delta_c. With `--glc`, centre c's hea
 client set's transition.json). With `--anchor-set`, the anchors are scored too and (theta, delta, alpha) are refitted on
 their grades from every centre (the final exchange of SBL-Fed / -Full, `sbl.heads.refit_on_anchors`).
 
-    python -m sbl.fl.export --run runs/par/anchor_full_s7 --centres r1 r2 vir --features-root <features>/par3c \\
+    python -m sbl.fl.export --run runs/par/sbl_full_s7 --centres r1 r2 vir --features-root <features>/par3c \\
         --test-set <manifests>/merged/crossed --phase1-dir runs/par/phase1_N34_s7 --anchor-set <manifests>/merged/anchors34_d0
 
 Writes `<run>/<fold>/test_predictions.csv` (heads as trained) and, with `--anchor-set`, `test_predictions_refit.csv`,
