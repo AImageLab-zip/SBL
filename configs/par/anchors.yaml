@@ -1,0 +1,27 @@
+# Number of anchors on PAR (Appendix A4, Fig. 6) for sbl.evaluate; runs of scripts/run_par.sh (N = 34) and
+# scripts/run_par_anchors.sh (other N). Marks against the reference AllLabels (+ AI reader + final estimation, N = 34 panel).
+centres: [r1, r2, vir]
+seeds: [7, 8, 9]
+reference: AllLabels (reference)
+rows:
+  - {name: AllLabels (reference), runs: ["alllabels_ai_s{seed}"], file: test_predictions_refit.csv}
+  - {name: "SBL-Full N=3", runs: ["sbl_full_N3_s{seed}"], file: test_predictions_refit.csv}
+  - {name: "SBL-Fed N=3", runs: ["sbl_fed_N3_s{seed}"], file: test_predictions_refit.csv}
+  - {name: "SBL-Loc N=3", runs: ["sbl_loc_N3_{centre}_s{seed}"]}
+  - {name: "SBL-Loc N=3 (ensemble)", runs: ["sbl_loc_N3_{centre}_s{seed}"], ensemble: true}
+  - {name: "SBL-Full N=9", runs: ["sbl_full_N9_s{seed}"], file: test_predictions_refit.csv}
+  - {name: "SBL-Fed N=9", runs: ["sbl_fed_N9_s{seed}"], file: test_predictions_refit.csv}
+  - {name: "SBL-Loc N=9", runs: ["sbl_loc_N9_{centre}_s{seed}"]}
+  - {name: "SBL-Loc N=9 (ensemble)", runs: ["sbl_loc_N9_{centre}_s{seed}"], ensemble: true}
+  - {name: "SBL-Full N=17", runs: ["sbl_full_N17_s{seed}"], file: test_predictions_refit.csv}
+  - {name: "SBL-Fed N=17", runs: ["sbl_fed_N17_s{seed}"], file: test_predictions_refit.csv}
+  - {name: "SBL-Loc N=17", runs: ["sbl_loc_N17_{centre}_s{seed}"]}
+  - {name: "SBL-Loc N=17 (ensemble)", runs: ["sbl_loc_N17_{centre}_s{seed}"], ensemble: true}
+  - {name: "SBL-Full N=34", runs: ["sbl_full_s{seed}"], file: test_predictions_refit.csv}
+  - {name: "SBL-Fed N=34", runs: ["sbl_fed_s{seed}"], file: test_predictions_refit.csv}
+  - {name: "SBL-Loc N=34", runs: ["sbl_loc_{centre}_s{seed}"]}
+  - {name: "SBL-Loc N=34 (ensemble)", runs: ["sbl_loc_{centre}_s{seed}"], ensemble: true}
+  - {name: "SBL-Full N=68", runs: ["sbl_full_N68_s{seed}"], file: test_predictions_refit.csv}
+  - {name: "SBL-Fed N=68", runs: ["sbl_fed_N68_s{seed}"], file: test_predictions_refit.csv}
+  - {name: "SBL-Loc N=68", runs: ["sbl_loc_N68_{centre}_s{seed}"]}
+  - {name: "SBL-Loc N=68 (ensemble)", runs: ["sbl_loc_N68_{centre}_s{seed}"], ensemble: true}

@@ -1,0 +1,36 @@
+# Table A1 (PAR columns) for sbl.evaluate: further rows. Differences against AllLabels (reference) and SBL-Full.
+centres: [r1, r2, vir]
+seeds: [7, 8, 9]
+reference: AllLabels (reference)
+compare: [SBL-Full, AllLabels without AI reader and final est.]
+rows:
+  - {name: AllLabels (reference), runs: ["alllabels_ai_s{seed}"], file: test_predictions_refit.csv}
+  - {name: SBL-Full, runs: ["sbl_full_s{seed}"], file: test_predictions_refit.csv}
+  # centrally trained references
+  - {name: AllLabels without AI reader, runs: ["alllabels_s{seed}"], file: test_predictions_refit.csv}
+  - {name: AllLabels without final est., runs: ["alllabels_ai_s{seed}"]}
+  - {name: AllLabels without AI reader and final est., runs: ["alllabels_s{seed}"]}
+  - {name: "Consensus-trained (central, median grade)", runs: ["consensus_trained_s{seed}"]}
+  # SBL variants
+  - {name: Phase 1 only (anchors), runs: ["phase1_N34_s{seed}"]}
+  - {name: SBL-Fed without final est., runs: ["sbl_fed_s{seed}"]}
+  - {name: SBL-Full without final est., runs: ["sbl_full_s{seed}"]}
+  - {name: SBL-Loc (single models), runs: ["sbl_loc_{centre}_s{seed}"]}
+  - {name: SBL-Loc without AI reader, runs: ["sbl_loc_noai_{centre}_s{seed}"]}
+  - {name: SBL-Loc without AI reader (ensemble), runs: ["sbl_loc_noai_{centre}_s{seed}"], ensemble: true}
+  # competitors without the AI reader, as published
+  - {name: FedRep-type private heads, runs: ["fedrep_s{seed}"]}
+  - {name: TraceReg (central), runs: ["tracereg_s{seed}"]}
+  - {name: TraceReg + anchors (central), runs: ["tracereg_anchors_s{seed}"]}
+  - {name: GLC on anchors, runs: ["glc_s{seed}"]}
+  - {name: Anchors as extra data, runs: ["anchordata_s{seed}"]}
+  # competitors with the AI reader and SBL's final estimation on the anchors
+  - {name: FedAvg + AI reader + final est., runs: ["fedavg_ai_s{seed}"], file: test_predictions_refit.csv}
+  - {name: FedRep-type private heads + AI + final est., runs: ["fedrep_ai_s{seed}"], file: test_predictions_refit.csv}
+  - {name: TraceReg (central) + AI + final est., runs: ["tracereg_ai_s{seed}"], file: test_predictions_refit.csv}
+  - {name: TraceReg + anchors (central) + AI + final est., runs: ["tracereg_anchors_ai_s{seed}"], file: test_predictions_refit.csv}
+  - {name: GLC on anchors + AI + final est., runs: ["glc_ai_s{seed}"], file: test_predictions_refit.csv}
+  - {name: Anchors as extra data + AI + final est., runs: ["anchordata_ai_s{seed}"], file: test_predictions_refit.csv}
+  # crowd-learning methods (Appendix A3)
+  - {name: CROWDLAB with AI reader, runs: ["crowdlab_ai_s{seed}"]}
+  - {name: HierEM, runs: ["hierem_s{seed}"]}

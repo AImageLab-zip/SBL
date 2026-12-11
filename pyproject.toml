@@ -1,0 +1,22 @@
+[project]
+name = "sbl"
+version = "1.0.0"
+description = "Shared-Biopsy Linking (SBL): federated prostate biopsy grading on a common scale by modelling centre grading conventions"
+readme = "README.md"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "numpy>=1.26",
+    "pandas>=2.2",
+    "pyyaml>=6.0",
+    "scikit-learn>=1.5",
+    "scipy>=1.13",
+    "torch>=2.4",
+    "nvflare==2.7.2",
+]
+
+[project.optional-dependencies]
+features = ["timm>=1.0", "torchvision>=0.19", "pillow>=10.4", "pyvips>=3.0"]
+crowdlab = ["cleanlab==2.7.1"]
+
+[tool.setuptools]
+packages = ["sbl", "sbl.fl"]

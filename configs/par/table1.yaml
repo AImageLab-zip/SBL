@@ -1,0 +1,17 @@
+# Table 1 (PAR columns) for sbl.evaluate; run directories as written by scripts/run_par.sh.
+centres: [r1, r2, vir]
+seeds: [7, 8, 9]
+reference: AllLabels (reference)
+compare: [SBL-Full]
+rows:
+  - {name: AllLabels (reference), runs: ["alllabels_ai_s{seed}"], file: test_predictions_refit.csv}
+  - {name: FedAvg, runs: ["fedavg_s{seed}"]}
+  - {name: FedAvg + AI reader, runs: ["fedavg_ai_s{seed}"]}
+  - {name: FedRep-type private heads, runs: ["fedrep_ai_s{seed}"]}
+  - {name: TraceReg, runs: ["tracereg_ai_s{seed}"]}
+  - {name: TraceReg + anchors, runs: ["tracereg_anchors_ai_s{seed}"]}
+  - {name: GLC on anchors, runs: ["glc_ai_s{seed}"]}
+  - {name: Anchors as extra data, runs: ["anchordata_ai_s{seed}"]}
+  - {name: SBL-Loc (ensemble), runs: ["sbl_loc_{centre}_s{seed}"], ensemble: true}
+  - {name: SBL-Fed, runs: ["sbl_fed_s{seed}"], file: test_predictions_refit.csv}
+  - {name: SBL-Full, runs: ["sbl_full_s{seed}"], file: test_predictions_refit.csv}
