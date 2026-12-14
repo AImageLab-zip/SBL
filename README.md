@@ -18,7 +18,7 @@ scale, and the rest of the training uses only local grades. Only model updates a
   `Σ_c δ_c = 0`; `δ = 0` is the common scale.
 - **Phase 1:** network, θ and δ are fitted on the anchors. **Phase 2:** federated training on local grades with δ
   fixed (**SBL-Fed**; **SBL-Full** also uses an external AI reader). **Final estimation:** θ, δ and the score scale are
-  re-fitted on the anchors with the network frozen.
+  re-fitted on the anchors with the network frozen, keeping each centre's cut-points in order.
 
 ## Installation
 
